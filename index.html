@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta name="theme-color" content="#080e17">
+<meta charset="utf-8">
+<meta name="apple-mobile-web-app-title" content="Atlas 2027">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Explorez 2027 en ajustant 12 hypothèses et 18 événements dans 14 grandes régions du monde. Simulations illustratives et sources datées.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas 2027 · Simulation mondiale</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#080e17;--panel:#101924;--line:#24303f;--dim:#9caec2;--a:#53e0c3;--bad:#ff847b;--green:#57dfb6}
+body{margin:0;background:var(--bg);color:#f2f6fb;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--a)}
+button,select,.field{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line);border-radius:9px;background:#141e2b;padding:0 15px;height:40px;font-weight:550;font-size:13px;transition:.18s}
+button:hover,select:hover{background:#1b2b3c;border-color:#485c73}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+svg{display:block;flex-shrink:0}
+a{color:var(--a);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,2.4vw,36px);line-height:1.2;font-weight:620;letter-spacing:-1.3px}
+h2{font-size:17px;font-weight:600;letter-spacing:-.3px}
+h3{font-size:14px;margin:18px 0 7px}
+p{color:var(--dim);line-height:1.6}
+small,.small{font-size:12px;color:var(--dim)}
+.row,.between,nav,.logo,header,.pick{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{width:min(1440px,93%);margin:auto}
+header{height:68px;border-bottom:1px solid var(--line);background:#0b111b}
+.logo{font-size:21px;font-weight:700;letter-spacing:-.8px;gap:8px;margin-right:clamp(20px,4vw,72px)}
+.logo em{color:var(--a);font-style:normal;font-weight:500;margin-left:4px}
+nav{gap:26px}
+.flat,nav button{background:none;border:0;padding:0;color:var(--dim);height:auto}
+.flat:hover,nav button:hover{color:white;background:none}
+nav button{height:68px;border-radius:0;border-bottom:2px solid transparent;padding:2px 3px 0}
+nav .on{color:var(--a);border-color:currentColor}
+.action{margin-left:auto;gap:22px}
+.primary{color:#05241f;background:var(--a);border-color:transparent;font-weight:650}
+.primary:hover{background:#88f5db}
+.intro{margin:28px 0 23px}
+.intro p{font-size:13px;margin-top:6px}
+.pick{border:1px solid var(--line);background:#121c29;border-radius:9px;padding:0 13px;position:relative}
+.pick select{appearance:none;padding:0 34px 0 39px;flex-shrink:0;background:transparent;border:0;margin:0 -13px;min-width:0;width:calc(100% + 26px);text-overflow:ellipsis}
+option,optgroup{background:#162233;color:white}
+.pick svg{pointer-events:none;position:absolute;left:13px;color:#b1c2d5}
+.pick svg:last-child{left:auto;right:11px}
+#presets{width:232px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:15px;min-width:0}
+#cards,.main,.columns{display:grid;gap:17px}
+#cards{grid-template-columns:repeat(4,1fr)}
+.stat{height:auto;display:block;text-align:left;padding:17px 19px 15px;position:relative;overflow:hidden;font-weight:500}
+.stat .row{color:#bdcada;gap:8px}
+.stat strong{font-size:31px;font-weight:590;display:inline-block;letter-spacing:-1px;margin:8px 0 3px;line-height:1.25}
+.stat strong small{font-size:17px;letter-spacing:0;font-weight:450;margin-left:5px}
+.stat .trend{font-size:12px;display:flex;align-items:center;gap:5px}
+.stat .trend small{font-size:11.5px}
+.spark{position:absolute;right:5%;top:37%;width:41%;height:50%}
+.main{grid-template-columns:minmax(0,2.22fr) minmax(325px,1fr);margin:18px 0}
+.map{position:relative;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 47%,#12283a 0%,#0b1725 67%,#0c1521);overflow:hidden}
+.bar{padding:18px 21px 0}
+.bar h2 svg,.section h2 svg{color:var(--a)}
+.icon{width:34px;height:34px;padding:0;flex-shrink:0}
+.bar select{height:32px;font-size:12px}
+#area{position:relative;display:grid;place-items:center;flex:1;padding:8px 0}
+#plot{width:100%;position:relative;aspect-ratio:360/150}
+canvas,#routes{position:absolute;inset:0;width:100%;height:100%}
+.pin{padding:0;width:29px;height:29px;position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;border-radius:50%;color:var(--c)}
+.pin:before,.pin:after{content:'';position:absolute;border-radius:50%}
+.pin:before{width:8px;height:8px;background:currentColor;border:1px solid #ffffff94;box-shadow:0 0 12px 3px currentColor,0 0 34px 7px var(--c)}
+.pin:after{width:21px;height:21px;border:1px solid currentColor;opacity:.65;box-shadow:0 0 0 5px color-mix(in srgb,currentColor 12%,transparent)}
+.pin:hover,.pin:focus-visible{background:transparent;z-index:5;scale:1.08}
+#tip{position:absolute;pointer-events:none;background:#07101cf5;box-shadow:0 5px 25px #0006;transform:translate(-50%,-100%);padding:8px 12px;border:1px solid #385067;border-radius:8px;white-space:nowrap;z-index:6;font-size:12px}
+.legend{display:flex;gap:18px;padding:8px 22px 18px;font-size:12px;color:#b8c5d6}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.foot{padding:16px 21px;gap:19px;border-top:1px solid var(--line);background:#101a27}
+#play{border-radius:50%;width:36px;height:36px;padding:0;flex-shrink:0}
+#time{flex:1;display:flex;justify-content:space-between;position:relative}
+#time:before{content:'';height:2px;position:absolute;top:7px;left:4%;right:4%;background:linear-gradient(to right,var(--a) var(--x),#344358 var(--x))}
+#time button{height:38px;flex:1;background:none;display:flex;flex-direction:column;gap:8px;justify-content:flex-end;position:relative;padding:0;border:0;color:var(--dim);font-size:11.5px;font-weight:500}
+#time button:before{content:'';height:8px;width:8px;background:#41536a;border-radius:50%;margin-bottom:2px}
+#time .past:before{background:var(--a)}
+#time .now:before{box-shadow:0 0 0 4px #53e0c32b,0 0 12px #53e0c37a;width:12px;height:12px;margin-bottom:0}
+#time .now,#time button:hover{color:var(--a)}
+.side{padding:21px;display:flex;flex-direction:column;gap:14px}
+.side .flat{font-weight:500;font-size:12px;gap:6px}
+#sliders{flex:1;display:grid;gap:10px;align-content:space-evenly}
+.dial{--c:var(--a);font-size:13px;font-weight:500;display:block}
+.dial output{font-weight:600;font-size:13px;color:var(--c)}
+.dial svg{color:var(--c)}
+input[type=range]{appearance:none;margin:5px 0 0;width:100%;height:16px;display:block;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--c) var(--p),#2c3a4b var(--p));border-radius:4px}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--c);box-shadow:0 0 0 3px #101924;width:13px;height:13px;border-radius:50%;margin-top:-4.5px}
+input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--c) var(--p),#2c3a4b var(--p))}
+input[type=range]::-moz-range-thumb{background:var(--c);border:none}
+.tint{color:var(--a);background:#122c30;border-color:#23504e}
+.tint:hover{background:#163e40}
+.section{padding:20px 22px;margin-bottom:17px}
+.columns{grid-template-columns:repeat(3,1fr);margin-top:16px;gap:25px}
+.columns article+article{border-left:1px solid var(--line);padding-left:23px}
+.columns p{font-size:13px;margin-top:5px}
+footer{padding:5px 0 24px}
+.large{position:fixed;inset:10px;z-index:20;box-shadow:0 0 0 30px #040911}
+.large #plot{width:min(100%,(100dvh - 220px)*2.4)}
+dialog{background:var(--panel);color:inherit;border:1px solid #33445b;border-radius:17px;width:min(600px,95vw);padding:0;max-height:88dvh;box-shadow:0 25px 100px #0009}
+dialog::backdrop{background:#010610b8;backdrop-filter:blur(4px)}
+.top{background:var(--panel);padding:15px 22px;position:sticky;top:0;border-bottom:1px solid var(--line);z-index:1}
+.body{padding:21px 23px;font-size:13px;overflow-wrap:anywhere}
+dialog p+p{margin-top:9px}
+.line{padding:12px 0;border-bottom:1px solid var(--line)}
+.line p{margin-top:4px}
+.meter{height:6px;border-radius:5px;overflow:hidden;background:#29394c;margin-top:8px}
+.meter div{height:100%}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+td,th{border-bottom:1px solid var(--line);text-align:right;padding:10px 4px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;white-space:normal}
+th{color:var(--dim);font-weight:500}
+.more{display:grid;gap:15px;margin:22px 0}
+.wide{width:100%;margin-top:16px}
+.group{display:grid;font-size:12px;gap:6px;margin:7px 0 14px;min-width:0;color:var(--dim)}
+.group input,.group select{width:100%;min-width:0;color:white}
+.group select{text-overflow:ellipsis}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+textarea{margin-top:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;width:100%;height:160px;font-size:12px;white-space:pre}
+@media(max-width:1100px){
+.wrap{width:95%}.logo{margin-right:15px}nav{gap:15px}.action{gap:13px}
+.stat{padding:14px}.stat strong{font-size:27px}.spark{width:36%;top:32%}.legend{gap:12px}
+#cards,.main{gap:12px}.side{padding:17px}.bar{padding:16px 15px 0}.foot{padding:13px;gap:8px}#time button{font-size:10px}
+}
+@media(max-width:940px){
+.action button{font-size:0;gap:0;width:36px;padding:0}.action button:after{font-size:0}
+#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.main{grid-template-columns:1fr}
+#sliders{grid-template-columns:1fr 1fr;gap:18px 26px}.side{display:grid;grid-template-columns:1fr 1fr}
+.side .between,.side #sliders{grid-column:1/-1}
+.intro{flex-wrap:wrap;gap:16px}.intro p{font-size:12px}.spark{width:42%;top:36%}
+}
+@media(max-width:700px){
+header{height:auto}header .wrap{flex-wrap:wrap;padding-top:12px;gap:3px}
+nav{width:100%;order:3;justify-content:space-between;gap:0}nav button{height:45px;font-size:12px;gap:5px}
+.wrap{width:93%}.intro{margin:21px 0 16px}.intro>.row{width:100%}#presets{min-width:0;flex:1}
+.intro button{padding:0 11px}.main{margin:12px 0}.bar h2{font-size:15px}.bar h2 svg{display:none}.bar h2{gap:0}
+.bar .row{gap:6px}.bar{padding:12px 12px 0;gap:5px}
+#layers{width:137px}#layers svg:first-child{display:none}#layers select{padding:0 28px 0 10px;width:calc(100% + 26px);flex-shrink:0;font-size:11px}
+#area{padding:18px 0}.pin{width:22px;height:22px}.pin:before{width:5px;height:5px;box-shadow:0 0 9px 2px currentColor}.pin:after{width:12px;height:12px}
+.legend{font-size:10px;gap:12px;padding:0 12px 14px;justify-content:center}.legend span{gap:4px}.legend i{width:6px;height:6px}
+#time{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+#time:before,#time button:before{display:none}#time button{height:28px;justify-content:center;font-size:11px}#time .now{background:#1b403e}
+.foot{padding:9px 12px}
+#cards{gap:9px}.stat{padding:12px}.stat strong{font-size:24px}.stat strong small{font-size:13px;margin-left:3px}.stat .row{font-size:12px;gap:5px}.stat .trend,.stat .trend small{font-size:10px}.stat svg:not(.spark){width:15px}.spark{top:36%;height:36%;width:36%}
+.side .between{grid-column:auto}.side,#sliders,.columns{display:flex;flex-direction:column;gap:16px}
+.columns article+article{border:0;border-top:1px solid var(--line);padding:14px 0 0}.section{padding:15px}.section h2{font-size:14px}.section .between{flex-wrap:wrap}
+footer{flex-direction:column;text-align:center}.body{padding:16px}td,th{font-size:11px}
+}
+@media(max-width:400px){.stat .row{font-size:11px}.stat strong{font-size:21px}.bar h2{font-size:13px}.bar h2 span,.stat .row>span{display:none}.bar{padding:11px 8px 0}#layers{width:120px}.legend{gap:9px}.pick select{font-size:12px}.intro button{font-size:12px}.intro button svg{display:none}nav button svg{display:none}}
+@media(prefers-reduced-motion:reduce){#routes circle{display:none}}
+
+#layers{width:192px}
+#date{color:var(--a);font-weight:550}
+#time button.shock:after{content:'';position:absolute;top:-7px;left:calc(50% - 2px);width:5px;height:5px;background:#ffb561;border-radius:50%}
+#count{color:var(--a)}
+#eventsList{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#eventsList:empty{display:none}
+#eventsList button{height:auto;min-height:32px;font-size:12px;padding:6px 12px;text-align:left;font-weight:450;color:#c5d5e6}
+#eventsList .current{color:var(--a);border-color:#23504e;background:#122c30}
+#comparePlot svg{width:100%;height:auto}
+#comparePlot .row{justify-content:space-between;font-size:12px}
+#summary{padding:10px 0}
+#summary strong{font-size:20px;letter-spacing:-.4px}
+#summary>div{display:flex;gap:5px;align-items:baseline}
+#guide{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#guide button{height:auto;padding:12px;flex-direction:column;text-align:center;line-height:1.4}
+#guide b{color:var(--a)}
+dialog .body h3{margin-top:20px}
+@media(min-width:941px) and (max-height:820px){
+header,nav button{height:56px}.intro{margin:17px 0}.intro p{margin-top:4px}.stat{padding:12px 16px}.stat strong{font-size:28px;margin-top:5px}.side{gap:10px;padding:16px 19px}#sliders{gap:6px}.main{margin:13px 0}.bar{padding:12px 17px 0}.foot{padding:10px 16px}.legend{padding-bottom:10px}#area{padding:4px 0}#plot{max-width:max(700px,calc((100dvh - 415px)*2.4))}.large #plot{max-width:none}}
+@media(max-width:700px){#layers{width:140px}#time button.shock:after{top:0;left:auto;right:2px}.intro p{font-size:11.5px}#guide{grid-template-columns:1fr}#guide button{flex-direction:row}.intro>.row{min-width:0}#presets{width:0}.pick select{padding-left:34px;padding-right:25px}#layers select{padding-left:9px}#area{min-height:168px}.bar h2{white-space:nowrap}#summary strong{font-size:16px}}
+@media(max-width:385px){#layers{width:119px}.stat{padding:10px 8px}.bar h2{font-size:12px}.bar .row{gap:4px}.intro p{font-size:11px}}
+@supports (-webkit-touch-callout:none){
+input[type=range]{height:24px;margin-top:3px}
+input[type=range]::-webkit-slider-thumb{height:17px;width:17px;margin-top:-6.5px}
+input,select,button,textarea{touch-action:manipulation}
+dialog .group input,dialog .group select{font-size:16px}
+body{padding-bottom:env(safe-area-inset-bottom)}
+}
+</style>
+</head>
+<body>
+<noscript><p style="padding:18px">Pour utiliser Atlas 2027, ouvrez ce fichier dans un navigateur avec JavaScript activé. Certains aperçus de fichiers ne permettent pas les interactions.</p></noscript>
+<header><div class="wrap row">
+<div class="logo"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="#53e0c3" stroke-width="1.5"><circle cx="18" cy="18" r="13.8"/><ellipse cx="18" cy="18" rx="8" ry="14" transform="rotate(32 18 18)"/><ellipse cx="18" cy="18" rx="18" ry="5.6" transform="rotate(-23 18 18)"/><circle cx="31" cy="8" r="3" fill="#53e0c3" stroke="#0b111b"/></svg><span>Atlas<em>2027</em></span></div>
+<nav><button class="on" data-i="pulse" onclick="how()" title="Comment simuler un scénario">Simulation</button><button data-i="split" onclick="compare()">Comparer</button><button data-i="folder" onclick="library()">Mes scénarios</button></nav>
+<div class="row action"><button class="flat" title="Sources et méthode" data-i="book" onclick="method()">Sources & méthode</button><button title="Exporter en CSV" data-i="download" onclick="exportResults()">Exporter</button></div>
+</div></header>
+<main class="wrap">
+<div class="between intro"><div><h1>Le monde en 2027</h1><p><span id="date"></span> &nbsp;·&nbsp; Simulation sur la base de décembre 2026</p></div>
+<div class="row"><label class="pick" id="presets"><select id="preset" aria-label="Scénario"></select></label><button data-i="save" class="primary" onclick="save()">Enregistrer</button></div></div>
+<div id="cards"></div>
+<div class="main">
+<section class="box map" id="map">
+<div class="between bar"><h2 class="row"><span id="globe"></span>Carte des risques</h2><div class="row"><label class="pick" id="layers"><select aria-label="Indicateur régional" id="layer"></select></label><button class="icon" aria-label="Agrandir la carte" data-i="expand" id="expand"></button></div></div>
+<div id="area"><div id="plot"><canvas width="2160" height="900"></canvas><svg id="routes" viewBox="0 0 360 150"></svg><div id="pins"></div><div id="tip" hidden></div></div></div>
+<div class="legend"></div>
+<div class="row foot"><button id="play" class="primary" aria-label="Lecture"></button><div id="time"></div></div>
+</section>
+<section class="box side"><div class="between"><h2>Hypothèses</h2><button class="flat" data-i="reset" onclick="reset()">Réinitialiser</button></div>
+<div id="sliders"></div><button data-i="tune" onclick="advanced()">Paramètres avancés</button><button class="tint" data-i="plus" onclick="events()">Ajouter un événement</button>
+</section></div>
+<section class="box section"><div class="between"><h2 class="row" id="heading"></h2><button class="flat" id="count" onclick="events()"></button></div><div id="insight" class="columns"></div><div id="eventsList"></div></section>
+<footer class="between small"><span>Indices illustratifs sur 100 · Aucun résultat n’est une probabilité.</span><button class="flat" onclick="method()">Consulter les sources ↗</button></footer>
+</main>
+<dialog id="modal"></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+const paths={pulse:'M2 12h5l3-9 4 18 3-9h5',split:'M3 5h7v14H3z M14 5h7v14h-7z',folder:'M3 19V5h7l2 3h9v11z',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',save:'M6 3h12v18l-6-4-6 4z',expand:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',stack:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',chev:'M6 9l6 6 6-6',globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',reset:'M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6',tune:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',plus:'M12 5v14M5 12h14',shield:'M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM12 8v5m0 3v.1',chart:'M2 18l7-7 4 4 8-10m-7 0h7v7',percent:'M5 19 19 5M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',drop:'M12 2q-7 9-7 13a7 7 0 0 0 14 0q0-4-7-13M9 15q0 2 2 3',bolt:'M14 2 4 14h7l-1 8 10-12h-7z',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',trade:'M3 8h18l-5-5M21 16H3l5 5',people:'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21q0-6 7-6t7 6M16 4q6 4 0 8m2 4q4 1 4 5',play:'M7 4l12 8-12 8z',pause:'M7 5h3v14H7zM14 5h3v14h-3z',close:'M5 5l14 14M5 19 19 5'}
+function icon(i,n=17){return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="${['play','pause'].includes(i)?'currentColor':'none'}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`}
+all('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
+all('.pick').forEach(e=>{e.insertAdjacentHTML('afterbegin',icon('stack',16));e.insertAdjacentHTML('beforeend',icon('chev',15))})
+$('#globe').innerHTML=icon('globe',20)
+const zones=[
+['Amérique du Nord',-99,39,42,1,1,1,1.3],
+['Amérique centrale',-90,17,53,.7,1.3,.9,.7],
+['Amérique du Sud',-56,-15,47,.6,1.5,.75,.7],
+['Europe occidentale',4,48,48,1.1,.8,1.4,1.2],
+['Europe orientale',34,50,78,1.65,.6,1.3,1],
+['Afrique du Nord',4,29,60,.85,1.45,1,.65],
+['Sahel',14,12,76,1.4,1.4,.8,.5],
+['Afrique australe',25,-23,55,.6,1.4,.8,.6],
+['Moyen-Orient',47,29,84,1.7,.9,1.5,.9],
+['Asie centrale',72,45,54,1,.9,.95,.8],
+['Asie du Sud',78,21,65,.95,1.5,1.1,.95],
+['Asie de l’Est',115,35,57,1.2,.9,1.5,1.55],
+['Asie du Sud-Est',111,1,56,.8,1.45,1.3,1.2],
+['Océanie',137,-25,34,.5,1.4,.9,1]]
+const colors=['#48e2bc','#ffcf65','#ff995e','#ff646c'],level=v=>v<45?0:v<60?1:v<75?2:3
+$('.legend').innerHTML=['Faible','Modéré','Élevé','Critique'].map((l,i)=>`<span style="--c:${colors[i]}"><i></i>${l}</span>`).join('')
+const land=`-168 66 -164 69 -155 72 -142 70 -133 69 -129 71 -122 69 -110 68 -104 70 -98 67 -95 73 -87 69 -90 65 -83 68 -78 62 -91 63 -95 57 -85 54 -79 51 -77 55 -80 62 -73 63 -66 58 -62 60 -55 52 -60 50 -68 48 -59 47 -65 44 -70 43 -74 40 -76 35 -81 31 -80 25 -83 27 -84 30 -89 29 -94 30 -98 26 -97 21 -91 19 -90 22 -86 21 -89 16 -83 15 -83 10 -77 9 -78 7 -85 9 -91 14 -95 16 -104 19 -111 27 -115 31 -110 23 -113 24 -118 33 -124 40 -123 47 -129 52 -134 57 -144 60 -153 58 -163 54 -157 60 -166 59 -168 63 -161 65
+-74 80 -61 82 -31 84 -15 81 -19 78 -12 74 -24 70 -20 67 -35 65 -44 60 -49 61 -55 69 -53 74 -62 77
+-91 74 -80 74 -73 71 -65 69 -61 64 -69 63 -76 69 -86 70
+-119 74 -105 77 -96 75 -108 71
+-97 81 -72 83 -79 76 -93 77
+-60 48 -56 51 -53 47
+-85 22 -77 21 -74 19 -81 20
+-75 19 -68 18 -71 20
+-77 9 -72 12 -60 8 -53 4 -50 0 -43 -3 -35 -6 -37 -14 -40 -18 -42 -23 -48 -25 -51 -32 -56 -35 -58 -37 -63 -41 -65 -48 -68 -52 -64 -55 -71 -55 -76 -49 -74 -43 -72 -34 -71 -26 -70 -18 -78 -10 -81 -5 -80 1 -77 4
+-17 15 -16 22 -10 28 -5 36 10 37 12 33 21 32 25 31 32 31 35 25 40 14 44 11 51 12 48 5 42 -2 39 -10 40 -15 35 -20 33 -26 28 -33 19 -35 13 -25 12 -17 13 -10 9 -1 10 4 4 6 -4 5 -10 6
+49 -12 50 -17 45 -26 43 -23 44 -16
+-9 36 -9 43 -2 44 -5 49 1 50 8 54 9 57 12 56 13 54 19 54 24 58 29 60 22 60 24 66 20 64 18 59 13 55 11 59 6 58 5 61 14 67 22 71 30 71 42 67 39 64 33 66 37 63 45 67 52 69 60 68 67 72 71 66 74 73 82 71 95 77 103 77 111 73 119 74 128 71 141 73 151 71 160 69 174 70 179 66 173 62 164 62 160 56 157 51 155 57 159 61 150 60 143 59 136 55 142 52 135 44 130 42 127 39 129 35 126 34 121 40 118 39 122 36 119 34 122 31 120 26 113 22 107 21 109 16 106 10 104 11 101 14 100 8 104 2 101 3 98 9 98 16 94 18 90 22 87 21 81 16 80 10 77 8 73 18 68 24 61 25 57 26 50 30 56 23 58 24 60 21 54 16 44 12 39 21 34 29 36 36 28 36 26 40 33 42 39 41 41 44 34 46 28 45 23 40 23 36 18 41 14 45 13 43 18 40 16 38 11 42 8 44 4 43 3 41 -1 38
+-6 50 -4 54 -6 58 -3 59 0 54 2 52
+-10 51 -10 54 -6 55 -6 52
+-25 64 -18 67 -13 65 -19 63
+44 40 50 47 54 44 52 37 48 37
+80 9 82 6 80 5
+130 31 135 35 140 38 142 42 141 35 136 33
+140 43 142 46 146 44 143 42
+121 24 120 22 122 25
+119 18 123 17 122 12 126 8 124 6 120 13
+95 6 103 1 106 -6 101 -3
+105 -6 115 -7 114 -9 106 -8
+109 2 116 7 119 4 117 -3 111 -4
+120 0 125 2 122 -2 123 -5 120 -4
+130 -1 139 -3 145 -5 151 -10 144 -8 139 -9 135 -4
+113 -23 114 -34 122 -34 131 -31 136 -35 138 -33 145 -39 150 -35 154 -27 151 -21 146 -17 142 -10 140 -17 136 -15 136 -12 130 -11 126 -15 123 -14 119 -20
+145 -40 149 -41 147 -44
+172 -34 178 -38 175 -41 173 -39
+173 -41 174 -43 168 -47 166 -46`
+function xy(l,a){return [177+l*(1-.000034*a*a),88-a]}
+const pos=zones.map(r=>xy(r[1],r[2]))
+function draw(){
+ const ctx=$('canvas').getContext('2d')
+ ctx.scale(6,6)
+ const world=new Path2D()
+ let z=9
+ const rand=()=>(z=z*16807%2147483647)/2147483647-.5
+ function coast(x,y,u,v){let a=x-u,b=y-v
+ if(a*a+b*b<2){world.lineTo(u,v);return}
+ let t=rand()*.31,X=(x+u)/2+t*b,Y=(y+v)/2-t*a
+ coast(x,y,X,Y);coast(X,Y,u,v)}
+ for(const s of land.split('\n')){let p=s.split(' ').map(Number);let q=xy(p[0],p[1]);world.moveTo(...q);for(let i=2;i<=p.length;i+=2){let v=xy(p[i%p.length],p[i%p.length+1]);coast(...q,...v);q=v}world.closePath()}
+ ctx.lineWidth=.25;ctx.strokeStyle='#25405980'
+ for(let i=-180;i<=180;i+=15){ctx.beginPath();for(let j=-63;j<=88;j+=2)ctx.lineTo(...xy(i,j));ctx.stroke()}
+ for(let j=-60;j<=90;j+=15){ctx.beginPath();ctx.moveTo(0,88-j);ctx.lineTo(360,88-j);ctx.stroke()}
+ ctx.fillStyle='#153149';ctx.fill(world,'evenodd');ctx.strokeStyle='#5683a3';ctx.lineWidth=.16;ctx.stroke(world)
+ ctx.clip(world,'evenodd')
+ let seed=5
+ for(let y=2;y<150;y+=1.38)for(let x=1;x<360;x+=1.38){
+ seed=seed*16807%2147483647;ctx.globalAlpha=.42+seed/4e9;ctx.fillStyle='#6599bb';ctx.beginPath();ctx.arc(x,y,.44,0,Math.PI*2);ctx.fill()}
+}
+draw()
+$('#routes').innerHTML=[[0,3],[0,2],[3,4],[3,8],[4,11],[11,12],[12,13],[8,10],[6,8],[3,6],[7,10],[2,6],[0,1],[9,11]].map(([i,j],k)=>{
+ const [x,y]=pos[i],[u,v]=pos[j],d=`M${x} ${y} Q${(x+u)/2+Math.sign(v-y)*Math.abs(v-y)*.34} ${Math.min(y,v)-Math.abs(u-x)*.29} ${u} ${v}`
+ return `<path d="${d}" fill="none" stroke="#76d8ff" opacity=".55" stroke-width=".38" stroke-dasharray="1.5 1.5"/><circle r=".69" fill="#adfffc"><animateMotion dur="${5+k%4}s" begin="-${k*.8}s" repeatCount="indefinite" path="${d}"/></circle>`
+}).join('')
+$('#pins').innerHTML=pos.map(([x,y],i)=>`<button class="pin" style="left:${x/3.6}%;top:${y/1.5}%" onmouseenter="hint(${i})" onfocus="hint(${i})" onmouseleave="hint()" onblur="hint()" onclick="region(${i})"></button>`).join('')
+function hint(i){let t=$('#tip');t.hidden=i==null;if(t.hidden)return
+t.textContent=all('.pin')[i].ariaLabel;t.style.left=`clamp(98px,${pos[i][0]/3.6}%,100% - 98px)`;t.style.top=`calc(${pos[i][1]/1.5}% - 18px)`}
+
+const names=['Tensions géopolitiques','Extrêmes climatiques','Barrières commerciales','Tensions énergétiques','Diffusion de l’IA','Tensions sociales','Instabilité politique','Stress hydrique','Coût du crédit','Transition énergétique','Menaces numériques','Pression sanitaire']
+const hues=['#ff817c','#ffbf62','#67b2ff','#54ddbd','#b59aff','#f28fbb'],symbols=['shield','sun','trade','bolt','cpu','people']
+const months='Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre'.split(' ')
+const short='Janv. Févr. Mars Avr. Mai Juin Juil. Août Sept. Oct. Nov. Déc.'.split(' ')
+const base=[68,62,54,58,72,52,48,57,55,49,56,35]
+const samples=[
+['Tendances actuelles',base],
+['Coopération mondiale',[32,52,24,31,76,34,32,49,35,76,38,27]],
+['Escalade militaire',[95,63,82,91,61,72,78,56,66,34,86,52]],
+['Planète sous tension',[65,98,63,77,65,75,60,98,54,56,54,75]],
+['Accélération de l’IA',[60,62,45,73,99,66,45,64,42,69,80,28]],
+['Protectionnisme',[78,60,98,67,48,69,71,55,70,37,67,45]],
+['Transition verte',[57,57,38,30,83,42,40,40,42,98,55,28]],
+['Récession et crédit cher',[77,62,88,73,28,95,85,60,100,34,81,56]],
+['Crise sanitaire',[58,68,73,54,66,82,62,72,61,45,68,98]],
+['Crises simultanées',[96,94,94,89,44,90,88,91,91,25,94,78]]
+].map(([n,x])=>({n,x,ev:[]}))
+const shocks=[
+['Blocus d’un détroit',{0:16,2:20,3:34}],
+['Cessez-le-feu durable',{0:-32,3:-18,5:-10}],
+['Élection contestée',{6:39,5:19,2:7}],
+['Accord de libre-échange',{2:-30,0:-12}],
+['Canicule prolongée',{1:32,7:24,11:12,3:10}],
+['Inondations majeures',{1:30,2:16,11:15}],
+['Sécheresse agricole',{7:38,1:16,5:14}],
+['Choc gazier et pétrolier',{3:38,5:12}],
+['Percée des batteries',{9:35,3:-20}],
+['Rupture technologique IA',{4:27,10:16,3:8}],
+['Panne numérique systémique',{10:42,2:18,4:-15}],
+['Crise de la dette',{8:40,5:20,6:13}],
+['Nouvelle épidémie',{11:52,5:20,2:12}],
+['Programme de santé publique',{11:-24,5:-16}],
+['Accord sur l’eau',{7:-33,0:-8,5:-12}],
+['Escalade militaire',{0:32,5:13,3:22,10:12}],
+['Réforme institutionnelle',{6:-32,5:-22}],
+['Baisse des taux',{8:-28}]]
+const metrics=['Risque mondial','Croissance du PIB','Inflation mondiale','Baril de pétrole','Prix alimentaires','Demande électrique','Pression sociale','Risque numérique'],unit=['/100','%','%','$','pts','%','/100','/100'],decs=[0,1,1,0,1,1,0,0],ink=['#ffb561','#53e0c3','#b198ff','#63b4ff']
+const layers=['Risque global','Conflits et politique','Climat et eau','Énergie et commerce','Société et santé','Risque numérique']
+const clamp=v=>Math.max(0,Math.min(100,v)),fmt=(v,d=0)=>Number(v.toFixed(d)).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}),show=(v,i)=>fmt(v,decs[i])+' '+unit[i],copy=o=>JSON.parse(JSON.stringify(o))
+let state=copy(samples[0]),m=5,timer,series,layer=0
+function model(s,t,r=-1){
+ const [,lon,lat,b,f,c,e,d]=zones[r]||['',0,35,59,1,1,1,1]
+ let x=s.x.slice()
+ for(let ev of s.ev){
+ let k=t-ev.t
+ if(k<0)continue
+ let factor=(k<ev.len?1:k===ev.len?.4:0)*ev.power/100*(ev.r===-1||ev.r===r?1:r===-1?.22:.1)
+ for(let [j,v] of Object.entries(shocks[ev.id][1]))x[j]+=factor*v
+ }
+ x=x.map(clamp)
+ const [g,w,h,o,a,l,p,u,i,z,y,q]=x.map((v,j)=>v-base[j])
+ const conflict=(g*.73+p*.27)*f,weather=(w*.68+u*.32)*c,
+ oil=(o+.45*conflict+.2*h-.32*z+.12*a+.17*weather)*e,
+ food=.4*weather+.22*oil+.24*h+.12*conflict,
+ cyber=d*(y*.8+.2*a),social=.5*l+.2*p+.37*q+.28*food+.16*i+.13*cyber,
+ supply=.42*oil+.4*h*e+.18*i,
+ spill=Math.max(conflict,0)*Math.max(weather,0)/130+Math.max(a,0)*Math.max(y,0)/150,
+ drift=[0,1,-1,0,2,4,3,6,5,4,3,2][t],heat=[6,4,1,0,2,6,9,7,3,1,0,2][(t+(lat<0?6:0))%12]
+ const risk=clamp(b+drift+.25*conflict+.19*weather+.22*supply+.23*social+.11*cyber-.08*a-.06*z+spill)
+ const parts=[risk,clamp(64*f+conflict+drift),clamp(50*c+weather+heat),clamp(51*e+supply+drift),clamp(53+(b-59)*.6+social+drift),clamp(52*d+cyber+t*.6)]
+ const out=[risk,
+ 3.4+[-.3,-.24,-.1,-.2,0,.1,0,.2,.1,.09,.16,.19][t]+.021*a-.018*conflict-.014*weather-.024*supply-.019*social-.012*i-.012*cyber-.024*spill,
+ 4.1+[.4,.28,.35,.17,.1,.05,-.13,-.09,-.18,-.21,-.35,-.39][t]+.039*supply+.032*food-.009*a-.009*i+.02*spill,
+ Math.max(12,[98,94,97,92,93,88,91,90,84,86,82,81][t]+oil*1.03),
+ 132+[1,3,2,0,1,4,6,5,4,3,3,2][t]+food*.98,
+ 3.8+.036*a+.017*weather+.016*z-.019*supply-.01*social,parts[4],parts[5]]
+ return {out,parts,x}
+}
+function dial(j){return `<label class="dial" style="--c:${hues[j%6]}"><div class="between"><span class="row">${icon(symbols[j%6])}${names[j]}</span><output>${state.x[j]}</output></div><input type="range" min="0" max="100" style="--p:${state.x[j]}%" value="${state.x[j]}" aria-label="${names[j]}" oninput="change(this,${j})"></label>`}
+function change(el,j){state.x[j]=+el.value;el.style.setProperty('--p',el.value+'%');el.parentElement.querySelector('output').value=el.value;custom();render()}
+function custom(){$('#preset').lastElementChild.textContent='Personnalisé';state.n='Personnalisé';$('#preset').value=-1}
+function options(arr,sel=0){return arr.map((n,j)=>`<option value="${j}" ${j===sel?'selected':''}>${esc(n)}</option>`).join('')}
+function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+$('#preset').innerHTML=options(samples.map(v=>v.n))+'<option value="-1" disabled>Personnalisé</option>'
+$('#preset').onchange=e=>load(samples[+e.target.value])
+function load(s){pauseTimeline();state=copy(s);$('#preset').value=samples.indexOf(s);$('#preset').lastElementChild.textContent=samples.includes(s)?'Personnalisé':s.n;$('#sliders').innerHTML=hues.map((_,j)=>dial(j)).join('');render()}
+function reset(){m=5;layer=0;$('#layer').value='0';load(samples[0])}
+$('#layer').innerHTML=options(layers)
+$('#layer').onchange=e=>{layer=+e.target.value;render()}
+$('#time').innerHTML=short.map((n,j)=>`<button aria-label="${months[j]} 2027" onclick="pauseTimeline();m=${j};render()">${n}</button>`).join('')
+function pauseTimeline(){clearInterval(timer);timer=null;$('#play').innerHTML=icon('play');$('#play').ariaLabel='Lecture'}
+$('#play').onclick=()=>{if(timer)return pauseTimeline();if(m===11)m=0;render();$('#play').innerHTML=icon('pause');$('#play').ariaLabel='Pause';timer=setInterval(()=>{m++;render();if(m===11)pauseTimeline()},1250)}
+function spark(i,values){
+ let lo=Math.min(...values),hi=Math.max(...values),points=values.map((v,j)=>[j*10+4,hi===lo?27:46-(v-lo)*37/(hi-lo)])
+ let line='M'+points.join(' L')
+ return `<svg class="spark" viewBox="0 0 118 60" preserveAspectRatio="none"><defs><linearGradient id="g${i}" x2="0" y2="1"><stop stop-color="${ink[i]}" stop-opacity=".3"/><stop offset="1" stop-color="${ink[i]}" stop-opacity="0"/></linearGradient></defs><path d="${line}V60H4Z" fill="url(#g${i})"/><path d="${line}" fill="none" stroke="${ink[i]}" stroke-linejoin="round" stroke-width="2"/><circle cx="${points[m][0]}" cy="${points[m][1]}" r="3.3" stroke="#101924" fill="${ink[i]}"/></svg>`
+}
+function render(){
+ $('#date').textContent=months[m]+' 2027'
+ $('#eventsList').innerHTML=state.ev.map((v,j)=>`<button class="${m>=v.t&&m<v.t+v.len?'current':''}" onclick="pauseTimeline();m=${v.t};render()">${evName(v)} ↗</button>`).join('')
+
+ series=months.map((_,j)=>model(state,j).out)
+ $('#cards').innerHTML=ink.map((color,i)=>{
+ let vs=series.map(v=>v[i]),v=vs[m],mod=state.ev.length>0||state.x.some((v,j)=>v!==base[j]),diff=+(v.toFixed(decs[i]))-+((mod?model(samples[0],m).out[i]:vs[0]).toFixed(decs[i]))
+ return `<button class="stat box" onclick="detail(${i})"><span class="row"><span style="color:${color}">${icon(['shield','chart','percent','drop'][i],18)}</span>${metrics[i]}</span><strong>${fmt(v,decs[i])}<small>${unit[i]}</small></strong><span class="trend" style="color:${!diff?'var(--dim)':(i===1?diff:-diff)>0?'var(--green)':'var(--bad)'}">${diff>0?'↗':diff<0?'↘':'→'} ${fmt(Math.abs(diff),decs[i])} ${i===3?'$':'pt'} <small>${mod?'vs réf.':'depuis janv.'}</small></span>${spark(i,vs)}</button>`
+ }).join('')
+ let scores=zones.map((_,j)=>Math.round(model(state,m,j).parts[layer]))
+ all('.pin').forEach((el,j)=>{el.style.setProperty('--c',colors[level(scores[j])]);el.ariaLabel=zones[j][0]+' · '+scores[j]+'/100'})
+ $('#time').style.setProperty('--x',m/11*100+'%')
+ all('#time button').forEach((b,j)=>{
+ let items=state.ev.filter(v=>j>=v.t&&j<v.t+v.len).map(v=>shocks[v.id][0])
+ b.className=(j===m?'past now':j<m?'past':'')+(items.length?' shock':'')
+ b.title=[months[j]+' 2027',...items].join(' · ')
+ b.ariaLabel=b.title
+})
+ $('#heading').innerHTML=icon('pulse',20)+'Lecture du scénario · '+months[m]+' 2027'
+ insights();live();$('#count').textContent=state.ev.length+' événement'+(state.ev.length>1?'s':'')+' ›'
+}
+
+const modal=$('#modal'),baseline=samples[0]
+function popup(title,body){
+ pauseTimeline();hint();modal.innerHTML=`<div class="between top"><h2>${title}</h2><button class="icon" onclick="modal.close()" aria-label="Fermer">${icon('close')}</button></div><div class="body">${body}</div>`
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+modal.onclick=e=>{if(e.target===modal){let b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}}
+function large(){let yes=$('#map').classList.toggle('large');document.body.style.overflow=yes?'hidden':'';$('#expand').innerHTML=icon(yes?'close':'expand');$('#expand').ariaLabel=yes?'Réduire la carte':'Agrandir la carte'}
+$('#expand').onclick=large
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&$('.large'))large()})
+const zoneName=r=>r<0?'Monde entier':zones[r][0]
+function evName(v){return shocks[v.id][0]+' · '+zoneName(v.r)+' · '+short[v.t]+(v.len>1?' – '+short[Math.min(11,v.t+v.len-1)]:'')+' · '+v.power+' %'}
+function signed(v,d){let x=+v.toFixed(d);return (x>0?'+':'')+fmt(x,d)}
+function gap(a,b,i){return signed(+a.toFixed(decs[i]) - +b.toFixed(decs[i]),decs[i])+(i===3?' $':' pt')}
+const guide=[
+ 'L’escalade peut renchérir le fret, puis les carburants et l’alimentation.',
+ 'La chaleur et les fortes pluies fragilisent les récoltes et sollicitent le réseau électrique.',
+ 'Les barrières douanières augmentent les coûts de production et de distribution.',
+ 'Un choc sur les combustibles renchérit le transport et les intrants agricoles.',
+ 'L’IA peut soutenir la productivité, tout en accroissant la demande électrique et l’exposition numérique.',
+ 'Des tensions durables peuvent freiner la consommation et l’activité.',
+ 'L’incertitude politique pèse sur la coopération et la cohésion sociale.',
+ 'Le manque d’eau réduit les rendements et renchérit les denrées.',
+ 'Un crédit plus cher freine les investissements et alourdit le service de la dette.',
+ 'L’électrification réduit la dépendance au pétrole et demande davantage de capacité électrique.',
+ 'Une interruption numérique peut perturber la production et les services.',
+ 'Un choc sanitaire accroît les besoins de soins et peut réduire l’activité.']
+const reverseGuide=[
+ 'La détente peut faciliter le transport et réduire les coûts de l’énergie et des denrées.',
+ 'Des aléas moins sévères peuvent soulager les récoltes et la production d’électricité.',
+ 'La réduction des barrières commerciales peut alléger le coût des biens importés.',
+ 'Un approvisionnement plus stable peut réduire les coûts du transport et de la production.',
+ 'Une adoption plus lente limite les gains de productivité et les besoins en électricité.',
+ 'Un climat social plus apaisé peut soutenir la demande et la continuité de la production.',
+ 'La stabilité politique peut faciliter les accords et réduire les tensions sociales.',
+ 'Un accès à l’eau plus fiable peut soutenir les rendements agricoles.',
+ 'Un financement plus abordable peut accélérer la reprise des investissements.',
+ 'Une transition plus lente maintient la dépendance au pétrole.',
+ 'Une meilleure continuité des services numériques réduit les pertes de production.',
+ 'La baisse de la pression sanitaire réduit les perturbations de l’activité.']
+function insights(){
+ let now=series[m],ref=model(baseline,m).out
+ let active=state.ev.filter(v=>m>=v.t&&m<v.t+v.len)
+ let risk=zones.map((_,j)=>model(state,m,j).parts[0]),peak=risk.indexOf(Math.max(...risk))
+ let x=model(state,m).x,rank=names.map((_,j)=>j).sort((a,b)=>Math.abs(x[b]-base[b])-Math.abs(x[a]-base[a])),k=rank[0],driver=x[k]===base[k]?x.indexOf(Math.max(...x)):k
+ $('#insight').innerHTML=`<article><b>${names[driver]+(x[driver]!==base[driver]?' · '+signed(x[driver]-base[driver],1)+' pt':'')}</b><p>${x[driver]<base[driver]?reverseGuide[driver]:guide[driver]}</p></article>
+ <article><b>${zoneName(peak)} · ${fmt(risk[peak])}/100</b><p>Score le plus élevé des 14 zones. ${active.some(v=>v.r!==-1)?'Les événements locaux ont un effet atténué ailleurs.':'Sélectionnez un point pour examiner les risques locaux.'}</p></article>
+ <article><b>Effets sur le quotidien</b><p>Indice alimentaire à ${fmt(now[4],1)} points, demande électrique à ${signed(now[5],1)} % et pression sociale à ${fmt(now[6])}/100.</p></article>`
+}
+function table(head,rows){return `<div class="scroll"><table><thead><tr>${head.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${rows.map(a=>'<tr>'+a.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}
+function region(r){
+ let vals=model(state,m,r).parts,ref=model(baseline,m,r).parts
+ popup(zoneName(r),`<p>${months[m]} 2027 · Scores simulés sur 100</p>${layers.map((n,j)=>`<div class="line"><div class="between"><b>${n}</b><span>${fmt(vals[j])} <small> (${gap(vals[j],ref[j],0)})</small></span></div><div class="meter"><div style="width:${vals[j]}%;background:${colors[level(Math.round(vals[j]))]}"></div></div></div>`).join('')}<p>Écarts avec les tendances actuelles du même mois. Les coefficients régionaux sont illustratifs.</p><button class="primary wide" onclick="events(${r})">Simuler un événement local</button>`)
+}
+function detail(i){
+ let x=series[m][i],ref=model(baseline,m).out[i]
+ let effects=names.map((n,k)=>{let s=copy(state);s.x[k]=base[k];return [n,x-model(s,m).out[i]]})
+ state.ev.forEach((v,k)=>{let s=copy(state);s.ev.splice(k,1);effects.push([evName(v),x-model(s,m).out[i]])})
+ effects=effects.filter(a=>Math.abs(a[1])>.001).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4)
+ popup(metrics[i],`<p>${months[m]} 2027 · ${show(x,i)} · ${gap(x,ref,i)} par rapport à la référence.</p>
+ <h3>${['Indice composite de tension','Rythme annuel simulé du PIB réel','Rythme annuel simulé des prix','Prix indicatif du brut en dollars'][i]}</h3>
+ <p>${['Le calcul combine les pressions géopolitiques, climatiques, commerciales, sociales et numériques.','Le modèle combine les gains de productivité et les pertes liées aux chocs.','Les coûts énergétiques et alimentaires se transmettent aux prix.','Le calcul dépend de l’offre, des conflits, des échanges et de la transition énergétique.'][i]}</p>
+ ${effects.length?'<h3>Effets isolés en '+months[m].toLowerCase()+'</h3>'+table(['Facteur','Effet'],effects.map(a=>[a[0],signed(a[1],2)+(i===3?' $':' pt')]))+'<p>On retire un seul événement ou on remet un curseur à sa valeur initiale. Les interactions rendent ces effets non additifs.</p>':''}
+ <h3>Trajectoire mensuelle</h3>${table(['2027','Simulation','Référence','Écart'],series.map((v,t)=>{let b=model(baseline,t).out[i];return [months[t],show(v[i],i),show(b,i),gap(v[i],b,i)]}))}`)
+}
+function advanced(){
+ popup('Paramètres avancés',`<p>Intensité de 0 à 100. Les réglages s’appliquent aux douze mois. Pour un effet temporaire, ajoutez un événement.</p><div class="more">${names.slice(6).map((_,j)=>dial(j+6)).join('')}</div><p id="live"></p><button class="primary wide" onclick="modal.close()">Voir la simulation</button>`)
+ live()
+}
+function live(){if($('#live'))$('#live').textContent=months[m]+' · Risque '+show(series[m][0],0)+' · PIB '+show(series[m][1],1)+' · Inflation '+show(series[m][2],2)}
+function events(r=-1){
+ popup('Événements de 2027',`<p>Combinez les chocs ou les mesures favorables dans l’ordre de votre choix.</p>
+ ${state.ev.map((v,j)=>`<div class="between line"><span>${evName(v)}</span><button class="icon" aria-label="Retirer" onclick="removeEv(${j},${r})">${icon('close')}</button></div>`).join('')}
+ <label class="group">Événement<select id="shock" onchange="preview()">${options(shocks.map(v=>v[0]))}</select></label>
+ <label class="group">Zone d’origine<select id="where"><option value="-1">Monde entier</option>${options(zones.map(z=>z[0]),r)}</select></label>
+ <div class="two"><label class="group">Début<select id="when" onchange="duration()">${options(months,m)}</select></label>
+ <label class="group">Durée<select id="length"></select></label></div>
+ <label class="group">Intensité<select id="power" onchange="preview()"><option value="50">Modérée · 50 %</option><option value="100" selected>Forte · 100 %</option><option value="150">Extrême · 150 %</option></select></label>
+ <p id="effect"></p><button class="primary wide" onclick="addEv()">Ajouter à la simulation</button>`)
+ duration();preview()
+}
+function duration(){let max=12-Number($('#when').value);$('#length').innerHTML=Array.from({length:max},(_,j)=>`<option value="${j+1}" ${j+1===Math.min(max,3)?'selected':''}>${j+1} mois</option>`).join('')}
+function preview(){$('#effect').textContent=Object.entries(shocks[+$('#shock').value][1]).map(([j,v])=>names[j]+' '+signed(v*$('#power').value/100,1)).join(' · ')+' points avant plafonnement.'}
+function addEv(){m=+$('#when').value;state.ev.push({id:+$('#shock').value,t:m,r:+$('#where').value,power:+$('#power').value,len:+$('#length').value});custom();render();modal.close()}
+function removeEv(j,r){state.ev.splice(j,1);custom();render();events(r)}
+let saved=[],persist=true
+try{saved=JSON.parse(localStorage.getItem('atlas27_v2')||'[]')}catch{persist=false}
+function sync(){try{localStorage.setItem('atlas27_v2',JSON.stringify(saved))}catch{persist=false}}
+function save(){popup('Enregistrer le scénario',`<form id="form"><label class="group">Nom du scénario<input id="name" class="field" maxlength="60" required pattern=".*\\S.*" value="Scénario ${saved.length+1}"></label><p>Les réglages, le mois et les événements sont conservés dans ce navigateur si le stockage local est autorisé.</p><button class="primary wide">Enregistrer</button></form>`)
+ $('#form').onsubmit=e=>{e.preventDefault();saved.unshift({...copy(state),n:$('#name').value.trim(),m});sync();library()}}
+function library(){popup('Mes scénarios',`<p>${!persist?'Stockage indisponible. Les scénarios restent accessibles pendant cette session.':saved.length?'Scénarios enregistrés dans ce navigateur.':'Aucun scénario enregistré. Conservez une configuration pour la comparer ensuite.'}</p>
+ ${saved.map((s,i)=>`<div class="line between"><div><b>${esc(s.n)}</b><p>${months[s.m]} · ${s.ev.length} évén.</p></div><div class="row"><button onclick="openSaved(${i})">Ouvrir</button><button class="icon" title="Supprimer" onclick="del(${i})">${icon('close')}</button></div></div>`).join('')}
+ <button class="primary wide" onclick="save()">Enregistrer le scénario actuel</button>`)}
+function del(i){popup('Supprimer ce scénario ?',`<p>${esc(saved[i].n)}</p><button class="wide" onclick="saved.splice(${i},1);sync();library()">Confirmer la suppression</button><button class="wide" onclick="library()">Annuler</button>`)}
+function openSaved(i){m=saved[i].m;load(saved[i]);modal.close()}
+
+function plotSeries(A,B,idx,t){
+ let series2=[A,B].map(s=>months.map((_,k)=>model(s,k).out[idx]))
+ let lo=Math.min(...series2.flat()),hi=Math.max(...series2.flat()),span=hi-lo||1
+ let x=j=>16+j*40,y=v=>hi===lo?75:129-(v-lo)/span*104
+ let svg=series2.map((v,j)=>`<path d="M${v.map((q,k)=>x(k)+','+y(q)).join(' L')}" stroke="${j?'#ffbf62':'#53e0c3'}" stroke-width="2.6" fill="none" stroke-dasharray="${j?'6 4':'none'}" stroke-linecap="round" stroke-linejoin="round"/>${t<12?'<circle cx="'+x(t)+'" cy="'+y(v[t])+'" r="4" fill="'+(j?'#ffbf62':'#53e0c3')+'"/>':''}`).join('')
+ $('#comparePlot').innerHTML=`<div class="row"><span style="color:#53e0c3">A · Trait plein</span><span style="color:#ffbf62">B · Pointillés</span></div><svg viewBox="0 0 472 160" aria-label="Comparaison des trajectoires"><g font-size="10" fill="#a3b6c8">${short.map((n,j)=>'<text text-anchor="middle" x="'+x(j)+'" y="152">'+n+'</text>').join('')}<text x="12" y="13">${show(hi,idx)}</text><text x="12" y="121">${show(lo,idx)}</text></g><path d="M16 25H456M16 77H456M16 129H456" stroke="#304053"/>${t<12?'<path d="M'+x(t)+' 18v117" stroke="#536080"/>':''}${svg}</svg>`
+}
+function compare(){
+ let items=[state,...samples,...saved],list=['Simulation en cours',...samples.map(v=>v.n),...saved.map(v=>'★ '+v.n)]
+ popup('Comparer deux scénarios',`<div class="two"><label class="group">Scénario A<select id="a">${options(list)}</select></label><label class="group">Scénario B<select id="b">${options(list,state.n===baseline.n?3:1)}</select></label></div>
+ <div class="two"><label class="group">Indicateur<select id="compareIndex">${options(metrics)}</select></label><label class="group">Période<select id="period">${options([...months,'Moyenne des 12 mois'],m)}</select></label></div><div id="comparePlot"></div><div id="results"></div>`)
+ function refresh(){
+ let t=+$('#period').value,A=items[+$('#a').value],B=items[+$('#b').value]
+ plotSeries(A,B,+$('#compareIndex').value,t)
+ function value(s,j){return t===12?months.reduce((sum,_,k)=>sum+model(s,k).out[j]/12,0):model(s,t).out[j]}
+ $('#results').innerHTML=table(['Indicateur','A','B','A − B'],metrics.map((n,j)=>[n,show(value(A,j),j),show(value(B,j),j),gap(value(A,j),value(B,j),j)]))+
+ '<h3>Hypothèses différentes</h3>'+ (names.some((n,j)=>A.x[j]!==B.x[j])?table(['Intensité','A','B'],names.flatMap((n,j)=>A.x[j]===B.x[j]?[]:[[n,A.x[j],B.x[j]]])):'<p>Les 12 curseurs sont identiques.</p>')+
+ [A,B].map((s,j)=>`<h3>Événements ${j?'B':'A'}</h3><p>${s.ev.map(evName).join('<br>')||'Aucun'}</p>`).join('')
+ }
+ all('#modal select').forEach(el=>el.onchange=refresh);refresh()
+}
+function exportResults(){
+ const data=[['Atlas 2027','Simulation illustrative'],['Mois',...metrics.map((v,j)=>v+' ('+unit[j]+')')],...series.map((v,t)=>[months[t],...v.map((x,j)=>fmt(x,decs[j]))]),[],['Hypothèses','/100'],...names.map((n,j)=>[n,state.x[j]]),[],['Événements'],...state.ev.map(v=>[evName(v)]),[],['Risques régionaux',...months],...zones.map((z,j)=>[z[0],...months.map((_,t)=>fmt(model(state,t,j).parts[0]))])].map(a=>a.join(';')).join('\r\n')
+ popup('Exporter en CSV',`<p>Douze mois, huit indicateurs, hypothèses, événements et risques régionaux. Si le téléchargement est bloqué, copiez le tableau.</p><textarea id="csv" readonly></textarea><a class="field wide primary" download="Atlas-2027.csv" href="data:text/csv;charset=utf-8,%EF%BB%BF${encodeURIComponent(data)}">Télécharger le CSV</a><button class="wide" onclick="$('#csv').select()">Sélectionner le texte</button>`);$('#csv').value=data
+}
+
+function how(){
+ popup('Explorer le monde en 2027',`<p>Choisissez une trajectoire de départ, puis faites varier un facteur pour isoler son effet. Les chiffres évoluent immédiatement.</p>
+ <h3>1 · Testez une hypothèse</h3><p>Le menu propose dix scénarios. Les curseurs vont de 0 à 100, du plus faible au plus fort. Six réglages supplémentaires couvrent la politique, l’eau, le crédit, la transition énergétique, le numérique et la santé.</p>
+ <h3>2 · Regardez les conséquences</h3><p>Choisissez un mois ou lancez la lecture. Touchez une région pour étudier ses risques ou une courbe pour comprendre les contributions à son évolution. Les petits points orange marquent les mois concernés par vos événements.</p>
+ <h3>3 · Comparez vos choix</h3><p>Enregistrez une configuration avant d’en charger une autre. Le comparateur affiche les écarts entre deux scénarios au cours du mois choisi ou en moyenne sur l’année.</p>
+ <h3>Trois expériences à essayer</h3><div id="guide"><button onclick="example(0)"><b>Énergie</b>Blocus au Moyen-Orient</button><button onclick="example(1)"><b>Climat</b>Canicule et sécheresse</button><button onclick="example(2)"><b>Technologie</b>IA et batteries</button></div><p style="margin-top:12px">Ces exemples remplacent les réglages en cours.</p>`)
+}
+function example(i){
+ let choices=[[[0,8,2,3,100]],[[4,3,6,2,100],[6,5,5,4,150]],[[9,0,1,7,100],[8,11,4,8,100]]]
+ let ev=choices[i].map(([id,r,t,len,power])=>({id,r,t,len,power}))
+ m=ev.at(-1).t;layer=0;$('#layer').value='0';load({n:['Blocus régional','Canicule et sécheresse','IA et batteries'][i],x:base,ev});modal.close()
+}
+function method(){
+ const refs=[
+ ['FMI · oct. 2026','Perspectives de l’économie mondiale','Croissance de 3,4 % et inflation de 4,1 % projetées pour 2027. Ces chiffres servent de moyennes à la trajectoire de référence.','www.imf.org/en/publications/weo/issues/2026/10/13/world-economic-outlook-october-2026'],
+ ['AIE · juil. 2026','Électricité','Demande électrique mondiale prévue en hausse de 3,8 % en 2027, valeur de départ du modèle.','www.iea.org/reports/electricity-mid-year-update-2026/executive-summary'],
+ ['AIE · déc. 2026','Marché pétrolier','Le brut North Sea Dated a atteint 95 $ en moyenne en novembre 2026. La trajectoire mensuelle de 2027 est une hypothèse.','www.iea.org/reports/oil-market-report-december-2026'],
+ ['FAO · déc. 2026','Prix alimentaires','En novembre 2026, l’indice mondial atteint 132 points. Ce niveau sert de repère.','www.fao.org/newsroom/detail/fao-food-price-index-declines-in-november--led-by-maize-and-sugar-prices/en'],
+ ['OMM · déc. 2026','Climat du premier trimestre 2027','El Niño devrait rester fort tout en déclinant. Les curseurs représentent les aléas et le manque d’eau. La météo locale reste imprévisible à cet horizon.','wmo.int/resources/publication-series/global-seasonal-climate-updates/gscu-jfm2027'],
+ ['UCDP · juin 2026','Conflits armés','65 conflits armés impliquaient au moins un État en 2025.','www.uu.se/en/press/press-releases/2026/2026-06-09-ucdp-record-number-of-conflicts-between-states'],
+ ['HCR · nov. 2026','Déplacements forcés','118,2 millions de personnes étaient déplacées de force fin juin 2026.','www.unhcr.org/fr/en-bref/qui-nous-sommes/apercu-statistique'],
+ ['UIT · nov. 2026','Connectivité','En 2026, 76 % de la population mondiale utilise Internet.','www.itu.int/fr/mediacentre/Pages/PR-2026-11-03-Facts-and-Figures.aspx']]
+ popup('Sources et méthode',`<p>Instantané documentaire au 27 décembre 2026. Les données ne sont pas actualisées en direct. Cet outil explore des hypothèses et ne peut couvrir tous les futurs possibles.</p>
+ <h3>Comment lire les chiffres</h3><p>Les courbes couvrent janvier à décembre. Le point marque le mois choisi. Croissance, inflation et variation de la demande électrique sont des rythmes annuels simulés. Les chiffres mensuels, les curseurs et les scénarios sont construits pour cette expérience.</p>
+ <h3>Comment les effets se transmettent</h3><p>Le calcul part de l’écart de chacun des 12 curseurs à sa référence. Un conflit peut augmenter le prix de l’énergie, puis le coût des aliments et la pression sociale. Le cumul de conflits et d’extrêmes météo amplifie le risque, tout comme une diffusion rapide de l’IA accompagnée de menaces numériques.</p>
+ <p>Les chocs locaux comptent à 100 % dans leur zone, à 22 % dans le calcul mondial et à 10 % ailleurs. Il reste 40 % de l’effet le mois suivant leur fin. Chaque entrée est bornée entre 0 et 100.</p>
+ <h3>Limites</h3><p>Le score mondial est calculé séparément. Pour les écarts à la référence, les facteurs géopolitiques comptent pour 25 %, le climat et l’eau pour 19 %, les approvisionnements pour 22 %, les tensions sociales pour 23 % et le numérique pour 11 %. On applique ensuite les ajustements liés à l’IA, à la transition et au cumul des chocs. Les pondérations et sensibilités régionales sont illustratives, sans calibration statistique. La carte schématique indique des niveaux de pression et les arcs illustrent les interdépendances. Faible sous 45, modéré de 45 à 59, élevé de 60 à 74 et critique dès 75. Aucune probabilité ni prévision locale.</p>
+ <h3>Publications de référence</h3>${refs.map(([org,title,txt,url])=>`<div class="line"><small>${org}</small><br><a href="https://${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a><p>${txt}</p></div>`).join('')}`)
+}
+reset()
+</script>
+</body>
+</html>
